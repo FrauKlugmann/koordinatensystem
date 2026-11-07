@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Koordinatensystem – Übung</title>
+<style>
+  :root{
+    --bg:#f5f7fb;
+    --card:#ffffff;
+    --text:#172033;
+    --muted:#63708a;
+    --line:#d7deea;
+    --axis:#172033;
+    --grid:#dfe5ef;
+    --accent:#315efb;
+    --accent2:#eaf0ff;
+    --good:#147d46;
+    --good-bg:#e9f8ef;
+    --bad:#b42318;
+    --bad-bg:#fff0ee;
+    --shadow:0 10px 30px rgba(20,35,70,.08);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    color:var(--text);
+    background:var(--bg);
+  }
+  .wrap{
+    width:min(1100px, calc(100% - 24px));
+    margin:24px auto 40px;
+  }
+  h1{font-size:clamp(1.55rem,3vw,2.3rem); margin:0 0 6px}
+  .lead{margin:0 0 18px;color:var(--muted)}
+  .toolbar,.card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    box-shadow:var(--shadow);
+  }
+  .toolbar{
+    padding:14px;
+    display:flex;
+    gap:12px;
+    align-items:end;
+    flex-wrap:wrap;
+    margin-bottom:16px;
+  }
+  label{font-size:.88rem;font-weight:700;display:block;margin-bottom:5px}
+  select,input,button{
+    font:inherit;
+    min-height:44px;
+  }
+  select,input[type=number]{
+    border:1px solid #b9c3d5;
+    border-radius:10px;
+    padding:8px 10px;
+    background:#fff;
+    color:var(--text);
+  }
+  button{
+    border:0;
+    border-radius:11px;
+    padding:9px 16px;
+    font-weight:800;
+    cursor:pointer;
+  }
+  button.primary{background:var(--accent);color:#fff}
+  button.secondary{background:var(--accent2);color:#2449c8}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  button:focus-visible, select:focus-visible, input:focus-visible, canvas:focus-visible{
+    outline:3px solid rgba(49,94,251,.3);
+    outline-offset:2px;
+  }
+  .stats{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+  .pill{
+    background:#f1f4f9;
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:9px 12px;
+    font-weight:800;
+  }
+  .layout{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(270px,360px);
+    gap:16px;
+  }
+  .card{padding:16px}
+  .canvasWrap{
+    width:100%;
+    aspect-ratio:1 / 1;
+    max-height:680px;
+    margin:auto;
+  }
+  canvas{
+    width:100%;
+    height:100%;
+    display:block;
+    border-radius:12px;
+    background:#fff;
+    touch-action:manipulation;
+  }
+  .side h2{font-size:1.15rem;margin:0 0 8px}
+  .task{
+    font-size:1.08rem;
+    line-height:1.45;
+    background:#f7f9fc;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:12px;
+    margin-bottom:14px;
+  }
+  .answerRow{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .answerRow input{width:100%}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .feedback{
+    min-height:70px;
+    margin-top:14px;
+    border-radius:12px;
+    padding:12px;
+    line-height:1.4;
+    border:1px solid transparent;
+  }
+  .feedback.neutral{background:#f7f9fc;border-color:var(--line);color:var(--muted)}
+  .feedback.good{background:var(--good-bg);border-color:#b7e4c7;color:var(--good)}
+  .feedback.bad{background:var(--bad-bg);border-color:#f2beb9;color:var(--bad)}
+  .hint{font-size:.9rem;color:var(--muted);margin-top:12px}
+  .teacher{
+    margin-top:16px;
+    padding-top:14px;
+    border-top:1px solid var(--line);
+  }
+  .teacher summary{cursor:pointer;font-weight:800}
+  .small{font-size:.87rem;color:var(--muted)}
+  .kbd{
+    border:1px solid #c8cfdb;
+    background:#fff;
+    border-bottom-width:2px;
+    border-radius:6px;
+    padding:1px 5px;
+    font-size:.82rem;
+  }
+  .coordInputWrap{
+    display:flex;
+    align-items:stretch;
+    gap:6px;
+  }
+  .coordInputWrap input{
+    flex:1;
+    min-width:0;
+    text-align:center;
+    font-size:1.15rem;
+    font-weight:800;
+    cursor:pointer;
+  }
+  .coordInputWrap input.activeCoord{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(49,94,251,.14);
+  }
+  .signBtn{
+    min-width:48px;
+    padding:8px 12px;
+    background:#f1f4f9;
+    color:var(--text);
+    border:1px solid #b9c3d5;
+    font-size:1.35rem;
+    line-height:1;
+  }
+  .keypad{
+    margin:12px 0 10px;
+    padding:10px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:#f7f9fc;
+  }
+  .keypadTitle{
+    font-size:.88rem;
+    font-weight:800;
+    margin:0 0 8px;
+    color:var(--muted);
+  }
+  .keypadGrid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:7px;
+  }
+  .keypadGrid button{
+    min-height:46px;
+    padding:7px 6px;
+    border:1px solid #c8cfdb;
+    background:#fff;
+    color:var(--text);
+    font-size:1.08rem;
+  }
+  .keypadGrid button.keyAction{
+    background:var(--accent2);
+    color:#2449c8;
+  }
+  .keypadGrid button.keyDanger{
+    background:#fff0ee;
+    color:var(--bad);
+  }
+
+  @media (max-width:780px){
+    .layout{grid-template-columns:1fr}
+    .stats{margin-left:0;width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Koordinatensystem – Übung in 4 Quadranten</h1>
+  <p class="lead">Koordinaten ablesen und Punkte sicher einzeichnen – mit ganzen Zahlen, Zehnteln und Halben.</p>
+
+  <section class="toolbar" aria-label="Übungseinstellungen">
+    <div>
+      <label for="mode">Übungsart</label>
+      <select id="mode">
+        <option value="read">Punkt ablesen</option>
+        <option value="plot">Punkt einzeichnen</option>
+        <option value="mix">Gemischt</option>
+      </select>
+    </div>
+    <div>
+      <label for="range">Zahlenbereich</label>
+      <select id="range">
+        <option value="5">−5 bis +5 (ganze Zahlen)</option>
+        <option value="10">−10 bis +10 (ganze Zahlen)</option>
+        <option value="tenths">−1 bis +1 (0,1er-Schritte)</option>
+        <option value="halves">−2,5 bis +2,5 (0,5er-Schritte)</option>
+      </select>
+    </div>
+    <button class="secondary" id="newBtn" type="button">Neue Aufgabe</button>
+    <button class="secondary" id="resetBtn" type="button">Punktestand zurücksetzen</button>
+
+    <div class="stats" aria-label="Punktestand">
+      <div class="pill">Richtig: <span id="correct">0</span></div>
+      <div class="pill">Versuche: <span id="attempts">0</span></div>
+      <div class="pill">Quote: <span id="rate">0 %</span></div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <section class="card">
+      <div class="canvasWrap">
+        <canvas id="board" tabindex="0" aria-label="Koordinatensystem. Beim Einzeichnen kannst du auf ein Gitterkreuz klicken."></canvas>
+      </div>
+    </section>
+
+    <aside class="card side">
+      <h2>Aufgabe</h2>
+      <div class="task" id="task"></div>
+
+      <div id="readControls">
+        <div class="answerRow">
+          <div>
+            <label for="xInput">x-Koordinate</label>
+            <div class="coordInputWrap">
+              <input id="xInput" type="text" inputmode="none" readonly aria-label="x-Koordinate">
+              <button class="signBtn" id="xMinusBtn" type="button" aria-label="Vorzeichen der x-Koordinate ändern">−</button>
+            </div>
+          </div>
+          <div>
+            <label for="yInput">y-Koordinate</label>
+            <div class="coordInputWrap">
+              <input id="yInput" type="text" inputmode="none" readonly aria-label="y-Koordinate">
+              <button class="signBtn" id="yMinusBtn" type="button" aria-label="Vorzeichen der y-Koordinate ändern">−</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="keypad" aria-label="Bildschirm-Ziffernblock">
+          <p class="keypadTitle">Tippe zuerst auf x oder y und gib dann die Zahl ein.</p>
+          <div class="keypadGrid">
+            <button type="button" data-key="1">1</button>
+            <button type="button" data-key="2">2</button>
+            <button type="button" data-key="3">3</button>
+            <button type="button" class="keyAction" data-key="minus">±</button>
+            <button type="button" data-key="4">4</button>
+            <button type="button" data-key="5">5</button>
+            <button type="button" data-key="6">6</button>
+            <button type="button" class="keyDanger" data-key="back">⌫</button>
+            <button type="button" data-key="7">7</button>
+            <button type="button" data-key="8">8</button>
+            <button type="button" data-key="9">9</button>
+            <button type="button" class="keyAction" data-key="clear">C</button>
+            <button type="button" data-key="0">0</button>
+            <button type="button" class="keyAction" data-key="decimal">,</button>
+            <button type="button" class="keyAction" data-key="x">x</button>
+            <button type="button" class="keyAction" data-key="y">y</button>
+            <button type="button" class="keyAction" data-key="next">x ↔ y</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="checkBtn" type="button">Prüfen</button>
+        </div>
+      </div>
+
+      <div id="plotControls" hidden>
+        <div class="actions">
+          <button class="primary" id="plotCheckBtn" type="button">Punkt prüfen</button>
+          <button class="secondary" id="clearPointBtn" type="button">Auswahl löschen</button>
+        </div>
+        <p class="hint">Klicke möglichst genau auf ein Gitterkreuz. Der Punkt rastet automatisch auf die Schrittweite des gewählten Zahlenbereichs ein.</p>
+      </div>
+
+      <div class="feedback neutral" id="feedback" aria-live="polite">
+        Bearbeite die Aufgabe und prüfe anschließend deine Lösung.
+      </div>
+
+      <p class="hint">
+        Merke: Zuerst <strong>x</strong> (waagerecht), dann <strong>y</strong> (senkrecht).
+      </p>
+
+      <details class="teacher">
+        <summary>Lehrkraft-Info</summary>
+        <p class="small">
+          Die Aufgaben werden zufällig erzeugt. Punkte liegen auf ganzzahligen Koordinaten und können in allen vier Quadranten vorkommen. Die Achsen selbst werden ebenfalls gelegentlich verwendet.
+        </p>
+      </details>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const canvas = document.getElementById("board"), ctx = canvas.getContext("2d");
+  const modeSel = document.getElementById("mode"), rangeSel = document.getElementById("range");
+  const taskEl = document.getElementById("task"), feedback = document.getElementById("feedback");
+  const readControls = document.getElementById("readControls"), plotControls = document.getElementById("plotControls");
+  const xInput = document.getElementById("xInput"), yInput = document.getElementById("yInput");
+  const correctEl = document.getElementById("correct"), attemptsEl = document.getElementById("attempts"), rateEl = document.getElementById("rate");
+  const xMinusBtn = document.getElementById("xMinusBtn"), yMinusBtn = document.getElementById("yMinusBtn");
+  const keypad = document.querySelector(".keypad");
+
+  const ranges = {
+    "5":      {min:-5, max:5, step:1, labelEvery:1},
+    "10":     {min:-10, max:10, step:1, labelEvery:1},
+    "tenths": {min:-1, max:1, step:0.1, labelEvery:0.2},
+    "halves": {min:-2.5, max:2.5, step:0.5, labelEvery:0.5}
+  };
+
+  let cfg = ranges[rangeSel.value], activeInput=xInput, currentMode="read";
+  let target={x:0,y:0}, selected=null, correct=0, attempts=0, answered=false;
+
+  const round = n => Number(n.toFixed(10));
+  const fmt = n => String(Math.abs(n)<1e-9 ? 0 : round(n)).replace(".",",");
+  const parseVal = s => Number(String(s).trim().replace(",","."));
+  const equal = (a,b) => Math.abs(a-b)<1e-8;
+  const validStep = n => Number.isFinite(n) && n>=cfg.min-1e-8 && n<=cfg.max+1e-8 &&
+    Math.abs((n-cfg.min)/cfg.step-Math.round((n-cfg.min)/cfg.step))<1e-7;
+
+  function randomCoord(){
+    const count=Math.round((cfg.max-cfg.min)/cfg.step);
+    return round(cfg.min + Math.floor(Math.random()*(count+1))*cfg.step);
+  }
+  function randomPoint(){
+    let x,y; do{x=randomCoord();y=randomCoord();}while(equal(x,0)&&equal(y,0));
+    return {x,y};
+  }
+  function chooseMode(){ return modeSel.value==="mix" ? (Math.random()<.5?"read":"plot") : modeSel.value; }
+  function setFeedback(type,html){ feedback.className="feedback "+type; feedback.innerHTML=html; }
+  function updateStats(){
+    correctEl.textContent=correct; attemptsEl.textContent=attempts;
+    rateEl.textContent=attempts?Math.round(correct/attempts*100)+" %":"0 %";
+  }
+  function setActiveInput(input){
+    activeInput=input;
+    xInput.classList.toggle("activeCoord",input===xInput);
+    yInput.classList.toggle("activeCoord",input===yInput);
+  }
+
+  function newTask(){
+    cfg=ranges[rangeSel.value]; currentMode=chooseMode(); target=randomPoint();
+    selected=null; answered=false; xInput.value=""; yInput.value=""; setActiveInput(xInput);
+    if(currentMode==="read"){
+      readControls.hidden=false; plotControls.hidden=true;
+      taskEl.innerHTML="Lies die Koordinaten des eingezeichneten Punktes <strong>P</strong> ab.";
+      setFeedback("neutral","Trage zuerst die x-Koordinate und dann die y-Koordinate ein.");
+    }else{
+      readControls.hidden=true; plotControls.hidden=false;
+      taskEl.innerHTML=`Zeichne den Punkt <strong>P(${fmt(target.x)} | ${fmt(target.y)})</strong> in das Koordinatensystem ein.`;
+      setFeedback("neutral","Klicke auf das passende Gitterkreuz und prüfe anschließend.");
+    }
+    draw();
+  }
+
+  function resizeCanvas(){
+    const r=canvas.getBoundingClientRect(), dpr=Math.max(1,window.devicePixelRatio||1);
+    canvas.width=Math.round(r.width*dpr); canvas.height=Math.round(r.height*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0); draw();
+  }
+  function geom(){
+    const w=canvas.clientWidth,h=canvas.clientHeight,pad=Math.max(42,Math.min(w,h)*.10);
+    const size=Math.min(w,h)-2*pad, scale=size/(cfg.max-cfg.min);
+    const left=(w-size)/2,top=(h-size)/2;
+    return {w,h,size,scale,left,top,right:left+size,bottom:top+size,
+      ox:left+(0-cfg.min)*scale, oy:top+(cfg.max-0)*scale};
+  }
+  function worldToCanvas(x,y){const g=geom();return {cx:g.left+(x-cfg.min)*g.scale,cy:g.top+(cfg.max-y)*g.scale};}
+  function canvasToWorld(px,py){
+    const g=geom(), rx=cfg.min+(px-g.left)/g.scale, ry=cfg.max-(py-g.top)/g.scale;
+    return {x:round(cfg.min+Math.round((rx-cfg.min)/cfg.step)*cfg.step),
+            y:round(cfg.min+Math.round((ry-cfg.min)/cfg.step)*cfg.step)};
+  }
+  function drawArrow(x1,y1,x2,y2){
+    const head=8,a=Math.atan2(y2-y1,x2-x1);
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x2,y2);
+    ctx.lineTo(x2-head*Math.cos(a-Math.PI/6),y2-head*Math.sin(a-Math.PI/6));
+    ctx.lineTo(x2-head*Math.cos(a+Math.PI/6),y2-head*Math.sin(a+Math.PI/6));
+    ctx.closePath();ctx.fill();
+  }
+  function drawPoint(p,fill,label,coordText){
+    const q=worldToCanvas(p.x,p.y),arm=5;
+    ctx.strokeStyle=fill;ctx.lineWidth=2;ctx.beginPath();
+    ctx.moveTo(q.cx-arm,q.cy-arm);ctx.lineTo(q.cx+arm,q.cy+arm);
+    ctx.moveTo(q.cx-arm,q.cy+arm);ctx.lineTo(q.cx+arm,q.cy-arm);ctx.stroke();
+    ctx.fillStyle="#172033";ctx.font="700 15px system-ui";ctx.textAlign="left";ctx.textBaseline="middle";
+    ctx.fillText(label+` (${coordText})`,q.cx+8,q.cy);
+  }
+  function values(){
+    const n=Math.round((cfg.max-cfg.min)/cfg.step);
+    return Array.from({length:n+1},(_,i)=>round(cfg.min+i*cfg.step));
+  }
+  function shouldLabel(v){
+    if(equal(v,0)) return true;
+    const k=v/cfg.labelEvery; return Math.abs(k-Math.round(k))<1e-7;
+  }
+
+  function draw(){
+    if(!ctx||!canvas.clientWidth)return;
+    const g=geom(), vals=values();
+    ctx.clearRect(0,0,g.w,g.h);ctx.fillStyle="#fff";ctx.fillRect(0,0,g.w,g.h);
+
+    ctx.strokeStyle="#dfe5ef";ctx.lineWidth=1;
+    vals.forEach(v=>{
+      const x=worldToCanvas(v,0).cx,y=worldToCanvas(0,v).cy;
+      ctx.beginPath();ctx.moveTo(x,g.top);ctx.lineTo(x,g.bottom);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(g.left,y);ctx.lineTo(g.right,y);ctx.stroke();
+    });
+
+    ctx.strokeStyle="#172033";ctx.fillStyle="#172033";ctx.lineWidth=2;
+    drawArrow(g.left-10,g.oy,g.right+18,g.oy); drawArrow(g.ox,g.bottom+10,g.ox,g.top-18);
+    ctx.font="700 14px system-ui";ctx.textAlign="center";ctx.textBaseline="top";
+    ctx.fillText("x",g.right+24,g.oy-18);ctx.fillText("y",g.ox+14,g.top-28);
+
+    ctx.font="11px system-ui";
+    vals.forEach(v=>{
+      if(!shouldLabel(v)||equal(v,0))return;
+      const x=worldToCanvas(v,0).cx,y=worldToCanvas(0,v).cy;
+      ctx.textAlign="center";ctx.textBaseline="top";ctx.fillText(fmt(v),x,g.oy+6);
+      ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillText(fmt(v),g.ox-7,y);
+    });
+    ctx.textAlign="right";ctx.textBaseline="top";ctx.fillText("0",g.ox-7,g.oy+6);
+
+    if(currentMode==="read"){
+      const xs=xInput.value.trim()===""?"x":xInput.value.trim();
+      const ys=yInput.value.trim()===""?"y":yInput.value.trim();
+      drawPoint(target,"#315efb","P",`${xs}|${ys}`);
+    }else if(selected){
+      drawPoint(selected,"#315efb","P",`${fmt(selected.x)}|${fmt(selected.y)}`);
+    }
+  }
+
+  function toggleMinus(input){
+    let v=input.value.trim();
+    if(v==="")v="-"; else if(v==="-")v=""; else if(v.startsWith("-"))v=v.slice(1); else if(v!=="0")v="-"+v;
+    input.value=v;draw();
+  }
+  function enterDigit(d){
+    let v=activeInput.value.trim();
+    if(v==="0")v=""; if(v==="-0")v="-";
+    const candidate=v+d, n=parseVal(candidate);
+    if(candidate==="-"||Number.isFinite(n)&&Math.abs(n)<=Math.max(Math.abs(cfg.min),Math.abs(cfg.max))+1e-8)
+      activeInput.value=candidate;
+    draw();
+  }
+  function enterDecimal(){
+    let v=activeInput.value.trim();
+    if(cfg.step>=1)return;
+    if(v==="")v="0"; if(v==="-")v="-0";
+    if(!v.includes(",")&&!v.includes("."))activeInput.value=v+",";
+    draw();
+  }
+  function backspace(){activeInput.value=activeInput.value.slice(0,-1);draw();}
+
+  function checkRead(){
+    if(answered)return;
+    const xv=parseVal(xInput.value),yv=parseVal(yInput.value);
+    if(!validStep(xv)||!validStep(yv)){
+      setFeedback("bad",`Bitte gib Werte zwischen <strong>${fmt(cfg.min)}</strong> und <strong>${fmt(cfg.max)}</strong> in ${fmt(cfg.step)}er-Schritten ein.`);
+      return;
+    }
+    attempts++;answered=true;
+    if(equal(xv,target.x)&&equal(yv,target.y)){
+      correct++;setFeedback("good",`Richtig! <strong>P(${fmt(target.x)} | ${fmt(target.y)})</strong>.`);
+    }else{
+      setFeedback("bad",`Noch nicht richtig. Der Punkt liegt bei <strong>P(${fmt(target.x)} | ${fmt(target.y)})</strong>.<br>Denke daran: erst waagerecht x, dann senkrecht y.`);
+    }
+    updateStats();
+  }
+  function checkPlot(){
+    if(answered)return;
+    if(!selected){setFeedback("bad","Wähle zuerst einen Punkt im Koordinatensystem aus.");return;}
+    attempts++;answered=true;
+    if(equal(selected.x,target.x)&&equal(selected.y,target.y)){
+      correct++;setFeedback("good",`Richtig eingezeichnet: <strong>P(${fmt(target.x)} | ${fmt(target.y)})</strong>.`);
+    }else{
+      setFeedback("bad",`Deine Auswahl ist <strong>(${fmt(selected.x)} | ${fmt(selected.y)})</strong>. Gesucht war <strong>P(${fmt(target.x)} | ${fmt(target.y)})</strong>.`);
+    }
+    updateStats();draw();
+  }
+
+  canvas.addEventListener("pointerdown",e=>{
+    if(currentMode!=="plot"||answered)return;
+    const r=canvas.getBoundingClientRect(),p=canvasToWorld(e.clientX-r.left,e.clientY-r.top);
+    if(p.x<cfg.min-1e-8||p.x>cfg.max+1e-8||p.y<cfg.min-1e-8||p.y>cfg.max+1e-8)return;
+    selected=p;setFeedback("neutral",`Ausgewählt: <strong>(${fmt(p.x)} | ${fmt(p.y)})</strong>. Jetzt kannst du den Punkt prüfen.`);draw();
+  });
+
+  document.getElementById("checkBtn").addEventListener("click",checkRead);
+  document.getElementById("plotCheckBtn").addEventListener("click",checkPlot);
+  document.getElementById("clearPointBtn").addEventListener("click",()=>{if(!answered){selected=null;draw();setFeedback("neutral","Auswahl gelöscht.");}});
+  document.getElementById("newBtn").addEventListener("click",newTask);
+  document.getElementById("resetBtn").addEventListener("click",()=>{correct=0;attempts=0;updateStats();newTask();});
+  modeSel.addEventListener("change",newTask);rangeSel.addEventListener("change",newTask);
+
+  [xInput,yInput].forEach(el=>{
+    el.addEventListener("pointerdown",()=>setActiveInput(el));el.addEventListener("focus",()=>setActiveInput(el));
+    el.addEventListener("keydown",e=>{if(e.key==="Enter")checkRead();});
+    el.addEventListener("input",draw);
+  });
+  xMinusBtn.addEventListener("click",()=>{setActiveInput(xInput);toggleMinus(xInput);});
+  yMinusBtn.addEventListener("click",()=>{setActiveInput(yInput);toggleMinus(yInput);});
+
+  keypad.addEventListener("click",e=>{
+    const btn=e.target.closest("button[data-key]");if(!btn||answered||currentMode!=="read")return;
+    const key=btn.dataset.key;
+    if(/^\d$/.test(key))enterDigit(key);
+    else if(key==="decimal")enterDecimal();
+    else if(key==="minus")toggleMinus(activeInput);
+    else if(key==="back")backspace();
+    else if(key==="clear"){activeInput.value="";draw();}
+    else if(key==="x")setActiveInput(xInput);
+    else if(key==="y")setActiveInput(yInput);
+    else if(key==="next")setActiveInput(activeInput===xInput?yInput:xInput);
+  });
+
+  if("ResizeObserver"in window)new ResizeObserver(resizeCanvas).observe(canvas);
+  else window.addEventListener("resize",resizeCanvas);
+
+  updateStats();newTask();resizeCanvas();
+})();
+</script>
+</body>
+</html>
