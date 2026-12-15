@@ -213,8 +213,18 @@
     .stats{margin-left:0;width:100%}
   }
 </style>
+<style>/* Zurück-Knopf links oben (Dez. 2026) */
+.mb-zl{display:block;width:100%;box-sizing:border-box;padding:10px 16px 4px;text-align:left;position:relative;z-index:50;flex:0 0 100%}
+.mb-zurueck{font:700 16px/1.2 Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;text-decoration:none;box-sizing:border-box;background:#fff;color:#1b1f20;border:2px solid #5a4a8a;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.mb-zurueck:hover{background:#f1edfb}.mb-zurueck:focus-visible{outline:3px solid #1b1f20;outline-offset:2px}
+@media print{.mb-zl{display:none!important}}</style>
 </head>
 <body>
+<div class="mb-zl"><a class="mb-zurueck" id="mb-zurueck" href="https://frauklugmann.github.io/trainer/klasse7/">← Trainer-Übersicht</a></div>
+<script>/* Zurück-Knopf: zur Trainer-Seite der Klasse, von der man gekommen ist (Dez. 2026) */
+(function(){var K='mb-trainer-herkunft',r=document.referrer||'',m=r.match(/frauklugmann\.github\.io\/trainer\/(klasse\d+|oberstufe)\//);
+try{if(m)sessionStorage.setItem(K,m[1]);var s=sessionStorage.getItem(K);if(s)document.getElementById('mb-zurueck').href='https://frauklugmann.github.io/trainer/'+s+'/';}catch(e){}})();</script>
+
 <div class="wrap">
   <h1>Koordinatensystem – Übung in 4 Quadranten</h1>
   <p class="lead">Koordinaten ablesen und Punkte sicher einzeichnen – mit ganzen Zahlen, Zehnteln und Halben.</p>
